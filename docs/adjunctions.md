@@ -22,7 +22,7 @@ where:
 
 ![The roles of free generation F, deterministic extraction U, and concretization gamma in an Enamel validation loop.](../assets/build/adjunctions.svg)
 
-The labels in the diagram are illustrative: `system-b/` is an existing or proposed service, `adapters/typescript/` extracts its observed structure, `system-b.gen.cue` is the resulting projection, and `contracts/system-b.cue` contributes constraints to the envelope. In the diagram, $s$ is the concrete system, $U(s)$ is its observation, and unification checks $U(s) \mathbin{\&} c$: a compatible result is an accepted candidate, a conflict sends the loop back to the system.
+The labels in the diagram are illustrative: `system-b/` is an existing or proposed service, `adapters/typescript/` extracts its observed structure, `system-b.gen.cue` is the resulting projection, and `contracts/system-b.cue` contributes constraints to the envelope. In the diagram, $s$ is the concrete system, $U(s)$ is its observation, and unification checks `U(s) & c`: a compatible result is an accepted candidate, a conflict sends the loop back to the system.
 
 The schema distinguishes two paths that are often conflated:
 
@@ -34,11 +34,11 @@ In normal use, Enamel primarily relies on $U$ and $\gamma$. An agent may propose
 
 The essential validation law is:
 
-$$
+```math
 \gamma(c_1 \mathbin{\&} c_2) = \gamma(c_1) \cap \gamma(c_2).
-$$
+```
 
-Here, $\mathbin{\&}$ denotes CUE unification. Combining constraints narrows the accepted set of systems; it never broadens it. This is why independently owned checks can accumulate into a shared envelope without requiring coordination between their authors.
+Here, `&` denotes CUE unification. Combining constraints narrows the accepted set of systems; it never broadens it. This is why independently owned checks can accumulate into a shared envelope without requiring coordination between their authors.
 
 ## Generation and validation have different roles
 

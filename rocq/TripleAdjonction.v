@@ -49,7 +49,7 @@ Section Adjunctions.
   Lemma counit : forall b, f (g b) ⊑ b.
   Proof. intro b. apply H, leq_refl. Qed.
 
-  Lemma unit : forall a, a ⊑ g (f a).
+  Lemma adj_unit : forall a, a ⊑ g (f a).
   Proof. intro a. apply H, leq_refl. Qed.
 
   Lemma right_adjoint_monotone : forall b1 b2, b1 ⊑ b2 -> g b1 ⊑ g b2.
@@ -59,7 +59,7 @@ Section Adjunctions.
 
   Lemma left_adjoint_monotone : forall a1 a2, a1 ⊑ a2 -> f a1 ⊑ f a2.
   Proof.
-    intros a1 a2 Ha. apply H. eapply leq_trans; [exact Ha | apply unit].
+    intros a1 a2 Ha. apply H. eapply leq_trans; [exact Ha | apply adj_unit].
   Qed.
 
   (** L'adjoint à droite préserve les limites (ici : les meets).

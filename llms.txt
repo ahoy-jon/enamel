@@ -1,0 +1,37 @@
+# Enamel
+
+> Translucent harness for structural integrity. Enamel observes a chosen slice of a real system, projects it into CUE, and validates changes deterministically against human-authored constraints.
+
+## Agent governance rules
+
+- **Never hand-edit generated observations** (`*.gen.cue`). Regenerate them by running the adapter.
+- **Never silently relax or delete authored constraints** (`spec.cue`, `architecture.cue`, `envelope.cue`, `rules.cue`) to make validation pass. Constraint changes are a separate, human-reviewed operation.
+- **Treat CUE as the deterministic judge.** Generation may be probabilistic or branching; acceptance is decided by `cue vet` / subsumption checks, not model self-evaluation.
+- **Concreteness matters.** Under `cue vet` compatibility (`U(s) & c != _|_`), the composition law `γ(c₁ & c₂) = γ(c₁) ∩ γ(c₂)` holds only when observations are concrete on constrained paths (see `docs/formal-limits.md`). Prefer `cue vet -c` on constrained paths or validate the single unified envelope.
+
+## Core vocabulary
+
+- **System:** the real codebase, service, schema, or proof module.
+- **Adapter:** deterministic extractor that observes a stated slice of a system and emits `*.gen.cue`.
+- **Observation:** generated CUE representing the observed facts (`U(s)`).
+- **Constraint:** human-authored CUE (contracts, architectural policies, proof requirements).
+- **Envelope:** CUE unification of observations and constraints (`intent & observation`).
+
+## Documentation
+
+- [README](README.md): overview, riveting-vs-soldering framing, and 30-second example.
+- [Synthesis](docs/synthesis.md): conceptual synthesis, knowledge bases, and positioning vs. agent interfaces (Kyo-AI, TACIT, containers).
+- [Co-generation](docs/co-generation.md): inverted control loop and why Enamel gives up total semantic equivalence.
+- [Adjunctions](docs/adjunctions.md): triple structure `F ⊣ U ⊣ γ`, Lawvere lineage, and disjunction as search.
+- [Rocq integration](docs/rocq.md): layered structural (CUE) + behavioral (Rocq) verification.
+- [Limits of the formal model](docs/formal-limits.md): what `rocq/TripleAdjonction.v` and `rocq/Limits.v` prove and do not prove.
+- [Pronto and Enamel](docs/pronto.md): closed-world vs. open-world CUE lattices and borrowable mechanics.
+- [Implementation plan](docs/implementation-plan.md): milestones for reproducible adapters, CLI, semantic diff, and test harness.
+
+## Runnable examples & verification
+
+- `examples/typescript-lsp-cue/`: TypeScript LSP adapter + layered architecture policy (`mise run check`).
+- `examples/subscription-service/`: TypeScript + PostgreSQL + Docker + NATS service with schema/invariant envelope.
+- `examples/rocq-cue/`: Rocq kernel proof (`Clamp.v`) + `Print Assumptions` adapter (`observe.sh`) + CUE envelope (`mise run check-rocq-cue`).
+- `rocq/`: Rocq 9.x formalization of adjunctions and validation limits (`mise run check-rocq`).
+- `assets/`: Typst diagram sources (`mise run build-assets`).

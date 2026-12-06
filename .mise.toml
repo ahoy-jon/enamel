@@ -5,6 +5,7 @@
 description = "Render the Typst diagrams used by the README"
 run = """
 mkdir -p assets/build
+typst compile --format svg assets/riveting.typ assets/build/riveting.svg
 typst compile --format svg assets/composition.typ assets/build/composition.svg
 typst compile --format svg assets/symbolic-envelope.typ assets/build/symbolic-envelope.svg
 typst compile --format svg assets/workflow.typ assets/build/workflow.svg
@@ -17,4 +18,12 @@ dir = "rocq"
 run = """
 rocq makefile -f _CoqProject -o Makefile
 make
+"""
+
+[tasks.check-rocq-cue]
+description = "Run the Rocq + CUE layered verification example"
+dir = "examples/rocq-cue"
+run = """
+sh observe.sh
+cue vet -c .
 """

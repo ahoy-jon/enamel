@@ -6,6 +6,10 @@ Enamel observes a chosen part of a real system, projects it into [CUE](https://c
 
 > Enamel provides the means; each project defines the semantics.
 
+![Soldering two full planes (semantic equivalence) versus riveting through reachable symbols (Enamel's CUE symbolic envelope).](assets/build/riveting.svg)
+
+Aiming for full semantic equivalence between a specification and an implementation is like soldering two perfect planes together: every detail must align at once, which is brittle and often undecidable in general (see [Co-generation](docs/co-generation.md)). Enamel **rivets** systems together instead—pinning only the symbols that are easy to reach and check mechanically in CUE (`types`, `imports`, `schemas`, proof evidence), while leaving an open expression space between rivets where implementations and agents can evolve freely.
+
 ## In thirty seconds
 
 An adapter observes a TypeScript module through the language server and writes what it sees as CUE:
@@ -132,9 +136,11 @@ Enamel is not a complete model of every system, a claim that an LLM can determin
 ## Going deeper
 
 - [Enamel: synthesis](docs/synthesis.md): the conceptual synthesis and its relationship to knowledge bases.
+- [Co-generation](docs/co-generation.md): the inverted control loop, the role of an LLM in it, and why Enamel gives up semantic equivalence.
 - [Adjunctions](docs/adjunctions.md): the model behind the envelope, with extraction, free generation, and concretization.
 - [Rocq integration](docs/rocq.md): combining CUE validation with proof-checked behavioral properties.
 - [Rocq model](rocq/) and [its limits](docs/formal-limits.md): a first formalization of the adjunctions and the validation law.
+- [Pronto and Enamel](docs/pronto.md): comparing closed-world and open-world CUE lattices and mechanics worth borrowing from Pronto.
 - [Coinductive Repair](https://github.com/stratorys/coinductive-repair): the remediation pattern Enamel supports, validate, repair, validate again. In Enamel this loop is bounded by the envelope: a repair is accepted because the observations satisfy shared constraints, not because it removes a local error.
 
 ### Intellectual context
@@ -146,6 +152,8 @@ Enamel seems to be aligned with Peter Naur’s *Programming as Theory Building*:
 Patrick and Radhia Cousot’s work on *Abstract Interpretation* provides another useful framing: complex program behavior can be analyzed through a deliberately simplified semantic representation. Enamel similarly works with a partial representation, but makes the limits of that representation part of its contract.
 
 F. William Lawvere’s *Adjointness in Foundations* (1969) informs the categorical framing in [Adjunctions](docs/adjunctions.md): relating formal specifications, invariant theories, and concrete models through adjunctions rather than treating them as isolated artifacts.
+
+Henry Gordon Rice's theorem explains why Enamel does not ask questions about behaviour: every non-trivial property of a program's behaviour is undecidable. Kurt Gödel's incompleteness theorems give a complementary framing: some true statements about a system cannot be proved inside that system. Enamel lets go of semantic equivalence and projects systems into a common expression space, where relations between them become possible to state and check. See [Co-generation](docs/co-generation.md).
 
 Frederick P. Brooks Jr.’s *No Silver Bullet* is an important caution. Abstractions and tools cannot eliminate the essential complexity of software; a symbolic envelope must not claim to capture the entire system.
 
@@ -170,7 +178,7 @@ Copyright 2026 Jonathan Winandy. Enamel is licensed under the [Apache License 2.
 
 Thanks to [Valentin Bergeron](https://github.com/vbergeron) and [Cyril DESCHAMPS](https://github.com/CyrilDesch) for exploring the approach and its tooling, generous technical discussions, and valuable feedback; Valentin also named the project.
 
-We are grateful to Marcel van Lohuizen and the CUE team, including Paul Jolly and Jonathan Matthews. CUE's design and availability have been foundational to this exploration of symbolic space.
+We are grateful to [Marcel van Lohuizen](https://github.com/mpvl) and the CUE team, including [Paul Jolly](https://github.com/myitcv) and [Jonathan Matthews](https://github.com/jpluscplusm). CUE's design and availability have been foundational to this exploration of symbolic space.
 
 ## References
 
@@ -178,5 +186,7 @@ We are grateful to Marcel van Lohuizen and the CUE team, including Paul Jolly an
 - Peter Naur, [*Programming as Theory Building*](https://doi.org/10.1093/comjnl/28.3.253), *The Computer Journal*, 1985
 - Patrick Cousot and Radhia Cousot, [*Abstract Interpretation: A Unified Lattice Model for Static Analysis of Programs by Construction or Approximation of Fixpoints*](https://doi.org/10.1145/512950.512973), POPL, 1977
 - F. William Lawvere, [*Adjointness in Foundations*](https://doi.org/10.1111/j.1746-8361.1969.tb01194.x), *Dialectica*, 1969
+- Henry Gordon Rice, [*Classes of Recursively Enumerable Sets and Their Decision Problems*](https://doi.org/10.1090/S0002-9947-1953-0053041-6), *Transactions of the American Mathematical Society*, 1953
+- Kurt Gödel, [*Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I*](https://doi.org/10.1007/BF01700692), *Monatshefte für Mathematik und Physik*, 1931
 - Frederick P. Brooks Jr., [*No Silver Bullet—Essence and Accident in Software Engineering*](https://doi.org/10.1109/MC.1987.1663532), *IEEE Computer*, 1987
 - [Coinductive Repair](https://github.com/stratorys/coinductive-repair), by Lucas Jahier
