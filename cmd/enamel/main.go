@@ -10,6 +10,8 @@ import (
 
 	"github.com/ahoy-jon/enamel/internal/eval"
 	"github.com/ahoy-jon/enamel/internal/explain"
+	"github.com/ahoy-jon/enamel/internal/lint"
+	"github.com/ahoy-jon/enamel/internal/lint/bottom"
 	"github.com/ahoy-jon/enamel/internal/subsume"
 	"github.com/ahoy-jon/enamel/internal/where"
 )
@@ -33,6 +35,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runExplain(args[1:], stdout, stderr)
 	case "subsume":
 		return runSubsume(args[1:], stdout, stderr)
+	case "lint":
+		return runLint(args[1:], stdout, stderr)
 	case "-h", "--help", "help":
 		printUsage(stdout)
 		return 0
@@ -52,6 +56,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintln(w, "  explain [pkgs]         Validate CUE packages and explain failures with provenance")
 	fmt.Fprintln(w, "  check [pkgs]           Alias for explain")
 	fmt.Fprintln(w, "  subsume [pkgs]         Check CUE constraint subsumption between refs or dirs")
+	fmt.Fprintln(w, "  lint <linter> [args]   Run static linters (bottom)")
 }
 
 func runEval(args []string, stdout, stderr io.Writer) int {
@@ -249,6 +254,54 @@ func runSubsume(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stdout, line)
 	}
 	if !out.Safe {
+		return 1
+	}
+	return 0
+}
+
+func runLint(args []string, stdout, stderr io.Writer) int {
+	if len(args) == 0 {
+		fmt.Fprintln(stderr, "usage: enamel lint <bottom> [flags] [args...]")
+		return 2
+	}
+	switch args[0] {
+	case "bottom":
+		return runLintBottom(args[1:], stdout, stderr)
+	default:
+		fmt.Fprintf(stderr, "enamel lint: unknown linter %q\n", args[0])
+		return 2
+	}
+}
+
+func runLintBottom(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("lint bottom", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	dir := fs.String("dir", "", "working directory")
+	strict := fs.Bool("strict", false, "treat bottom-compare warnings as errors")
+	asJSON := fs.Bool("json", false, "emit JSON output")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+
+	rep, err := bottom.Run(bottom.Input{
+		Dir:    *dir,
+		Paths:  fs.Args(),
+		Strict: *strict,
+	})
+	if err != nil {
+		fmt.Fprintf(stderr, "enamel lint bottom: %v\n", err)
+		return 2
+	}
+
+	if *asJSON {
+		if code := writeJSON(stdout, stderr, rep); code != 0 {
+			return code
+		}
+	} else {
+		lint.PrintText(stderr, rep)
+	}
+
+	if rep.HasErrors() {
 		return 1
 	}
 	return 0
