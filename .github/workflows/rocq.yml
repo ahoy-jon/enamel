@@ -21,6 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: rocq/rocq-prover:9.1.1
+      options: --user root
     steps:
       - uses: actions/checkout@v4
 
@@ -34,7 +35,8 @@ jobs:
 
       - name: Check Rocq model and Rocq + CUE example
         run: |
-          eval "$(opam env)"
+          OPAMROOT="$(ls -d /home/*/.opam | head -n 1)"
+          eval "$(opam env --root="$OPAMROOT" --set-root)"
           mise trust .mise.toml
           mise run check-rocq
           mise run check-rocq-cue
