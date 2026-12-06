@@ -6,6 +6,10 @@ Enamel observes a chosen part of a real system, projects it into [CUE](https://c
 
 > Enamel provides the means; each project defines the semantics.
 
+![Soldering two full planes (semantic equivalence) versus riveting through reachable symbols (Enamel's CUE symbolic envelope).](assets/build/riveting.svg)
+
+Aiming for full semantic equivalence between a specification and an implementation is like soldering two perfect planes together: every detail must align at once, which is brittle and often undecidable in general (see [Co-generation](docs/co-generation.md)). Enamel **rivets** systems together instead—pinning only the symbols that are easy to reach and check mechanically in CUE (`types`, `imports`, `schemas`, proof evidence), while leaving an open expression space between rivets where implementations and agents can evolve freely.
+
 ## In thirty seconds
 
 An adapter observes a TypeScript module through the language server and writes what it sees as CUE:
@@ -173,7 +177,7 @@ Copyright 2026 Jonathan Winandy. Enamel is licensed under the [Apache License 2.
 
 Thanks to [Valentin Bergeron](https://github.com/vbergeron) and [Cyril DESCHAMPS](https://github.com/CyrilDesch) for exploring the approach and its tooling, generous technical discussions, and valuable feedback; Valentin also named the project.
 
-We are grateful to Marcel van Lohuizen and the CUE team, including Paul Jolly and Jonathan Matthews. CUE's design and availability have been foundational to this exploration of symbolic space.
+We are grateful to [Marcel van Lohuizen](https://github.com/mpvl) and the CUE team, including [Paul Jolly](https://github.com/myitcv) and [Jonathan Matthews](https://github.com/jpluscplusm). CUE's design and availability have been foundational to this exploration of symbolic space.
 
 ## References
 
