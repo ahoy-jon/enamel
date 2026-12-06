@@ -18,3 +18,11 @@ run = """
 rocq makefile -f _CoqProject -o Makefile
 make
 """
+
+[tasks.check-rocq-cue]
+description = "Run the Rocq + CUE layered verification example"
+dir = "examples/rocq-cue"
+run = """
+sh observe.sh
+cue vet -c .
+"""
