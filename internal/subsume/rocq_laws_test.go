@@ -196,3 +196,134 @@ func TestRocqDisjunctionNoLeastModel(t *testing.T) {
 		t.Fatalf("expected Ma & Mb to conflict (bottom)")
 	}
 }
+
+// Mirrors docs/formal-limits.md Limit 5: closed structs (`close(...)`).
+// Documents the exact divergence between `cue.Raw()+cue.Schema()` (used by
+// classifySubsumption) and `cue.Final()` / `Unify().Validate()`:
+//   - Under compatibility (`Unify().Validate()`) and `cue.Final()`, `close({a: int})`
+//     forbids extra fields like `{a: 1, b: 2}`.
+//   - Under `cue.Raw()+cue.Schema()`, `Subsume` ignores closedness, reporting
+//     `{a: int}` and `close({a: int})` as VerdictEqual.
+func TestRocqLimit5ClosedStructs(t *testing.T) {
+	ctx := cuecontext.New()
+	openStruct := ctx.CompileString(`{a: int}`)
+	closedStruct := ctx.CompileString(`close({a: int})`)
+	extraObs := ctx.CompileString(`{a: 1, b: 2}`)
+	exactObs := ctx.CompileString(`{a: 1}`)
+
+	// Compatibility (`cue vet`) enforces closedness.
+	if !compatible(extraObs, openStruct) {
+		t.Errorf("expected {a: 1, b: 2} to be compatible with open {a: int}")
+	}
+	if compatible(extraObs, closedStruct) {
+		t.Errorf("expected {a: 1, b: 2} to conflict with close({a: int})")
+	}
+	if !compatible(exactObs, closedStruct) {
+		t.Errorf("expected {a: 1} to be compatible with close({a: int})")
+	}
+
+	// `cue.Final()` subsumption enforces closedness on concrete observations.
+	if closedStruct.Subsume(extraObs, cue.Final()) == nil {
+		t.Errorf("expected close({a: int}).Subsume({a: 1, b: 2}, Final) to fail")
+	}
+	if closedStruct.Subsume(exactObs, cue.Final()) != nil {
+		t.Errorf("expected close({a: int}).Subsume({a: 1}, Final) to succeed")
+	}
+
+	// Divergence under `cue.Raw()+cue.Schema()` (classifySubsumption):
+	// schema-mode subsumption ignores `close(...)`, so open vs closed is VerdictEqual.
+	if v := classifySubsumption(openStruct, closedStruct); v != VerdictEqual {
+		t.Errorf("expected schema-mode classifySubsumption({a: int}, close({a: int})) = equal, got %s", v)
+	}
+}
+
+// Mirrors docs/formal-limits.md Limit 5: defaults (`*`) diverge from a plain
+// semilattice in two ways:
+//   - `(*1 | int) & 2` overrides the default to `2` (no conflict), and
+//     `(*1 | int) & (*2 | int)` drops conflicting defaults back to `int`.
+//   - Under `cue.Raw()+cue.Schema()`, `int == (*1 | int)` and `int == (*2 | int)`
+//     yet `(*1 | int)` and `(*2 | int)` are VerdictIncomparable (non-transitive).
+func TestRocqLimit5Defaults(t *testing.T) {
+	ctx := cuecontext.New()
+	plain := ctx.CompileString(`int`)
+	d1 := ctx.CompileString(`*1 | int`)
+	d2 := ctx.CompileString(`*2 | int`)
+	lit2 := ctx.CompileString(`2`)
+
+	// Default value of d1 is 1, yet unifying with 2 succeeds (non-monotonic wrt default projection).
+	def, hasDef := d1.Default()
+	if !hasDef {
+		t.Fatalf("expected *1 | int to have a default")
+	}
+	if n, err := def.Int64(); err != nil || n != 1 {
+		t.Fatalf("expected default of *1 | int to be 1, got %v (err=%v)", n, err)
+	}
+	overridden := d1.Unify(lit2)
+	if err := overridden.Validate(cue.Concrete(true)); err != nil {
+		t.Fatalf("expected (*1 | int) & 2 to succeed, got %v", err)
+	}
+	if n, err := overridden.Int64(); err != nil || n != 2 {
+		t.Fatalf("expected (*1 | int) & 2 = 2, got %v (err=%v)", n, err)
+	}
+
+	// Conflicting defaults on the same base type cancel rather than producing bottom.
+	merged := d1.Unify(d2)
+	if err := merged.Validate(); err != nil {
+		t.Fatalf("expected (*1 | int) & (*2 | int) not to conflict, got %v", err)
+	}
+	if err := merged.Validate(cue.Concrete(true)); err == nil {
+		t.Errorf("expected (*1 | int) & (*2 | int) to lose its concrete default")
+	}
+	if v := classifySubsumption(plain, merged); v != VerdictEqual {
+		t.Errorf("expected (*1 | int) & (*2 | int) to equal int under subsumption, got %s", v)
+	}
+
+	// Document non-transitivity of Raw+Schema subsumption on defaults:
+	// int == (*1 | int) and int == (*2 | int), yet (*1 | int) and (*2 | int) are incomparable.
+	if v := classifySubsumption(plain, d1); v != VerdictEqual {
+		t.Errorf("expected classifySubsumption(int, *1 | int) = equal, got %s", v)
+	}
+	if v := classifySubsumption(plain, d2); v != VerdictEqual {
+		t.Errorf("expected classifySubsumption(int, *2 | int) = equal, got %s", v)
+	}
+	if v := classifySubsumption(d1, d2); v != VerdictIncomparable {
+		t.Errorf("expected classifySubsumption(*1 | int, *2 | int) = incomparable, got %s", v)
+	}
+}
+
+// Mirrors docs/formal-limits.md Limit 5: comprehensions.
+// Static comprehensions evaluate to ordinary structs and satisfy subsumption;
+// open comprehensions over unconstrained maps demonstrate subsumption
+// incompleteness: `compatible(goodObs, schema)` is true while `schema.Subsume(goodObs)`
+// returns an error.
+func TestRocqLimit5Comprehensions(t *testing.T) {
+	ctx := cuecontext.New()
+
+	staticComp := ctx.CompileString(`{for k, v in {a: 1, b: 2} { (k): v }}`)
+	literal := ctx.CompileString(`{a: 1, b: 2}`)
+	if v := classifySubsumption(staticComp, literal); v != VerdictEqual {
+		t.Errorf("expected static comprehension to equal literal struct, got %s", v)
+	}
+
+	schema := ctx.CompileString(`{
+		in: [string]: int
+		out: {for k, v in in { (k): v + 1 }}
+	}`)
+	goodObs := ctx.CompileString(`{in: {a: 1}, out: {a: 2}}`)
+	badObs := ctx.CompileString(`{in: {a: 1}, out: {a: 99}}`)
+
+	if !compatible(goodObs, schema) {
+		t.Errorf("expected valid comprehension instance to be compatible with schema")
+	}
+	if compatible(badObs, schema) {
+		t.Errorf("expected inconsistent comprehension instance to conflict with schema")
+	}
+	// Document subsumption incompleteness (Limit 5): even on a concrete valid
+	// observation, `schema.Subsume(goodObs)` fails on an open comprehension.
+	if subsumed(goodObs, schema) {
+		t.Errorf("expected open comprehension subsumption to be incomplete (if CUE now decides this, update Limit 5)")
+	}
+	if subsumed(badObs, schema) {
+		t.Errorf("expected inconsistent comprehension instance not to be subsumed by schema")
+	}
+}
