@@ -5,6 +5,7 @@
 description = "Render the Typst diagrams used by the README"
 run = """
 mkdir -p assets/build
+typst compile --format svg assets/riveting.typ assets/build/riveting.svg
 typst compile --format svg assets/composition.typ assets/build/composition.svg
 typst compile --format svg assets/symbolic-envelope.typ assets/build/symbolic-envelope.svg
 typst compile --format svg assets/workflow.typ assets/build/workflow.svg
