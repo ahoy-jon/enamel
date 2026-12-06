@@ -77,8 +77,8 @@ conflicts with it. In CUE terms, the observation has a concrete value on every
 path that some constraint mentions. In that case the two checks are the same,
 and every result of section 4 applies.
 
-Proof: `compatible_iff_subsumed` and `compatible_meet_concrete` in
-`Limits.v`.
+Proof: `compatible_iff_subsumed`, `compatible_meet_concrete`,
+`compatible_unify_concrete`, and `branch_search_sound` in `Limits.v`.
 
 Possible actions:
 
@@ -88,24 +88,33 @@ Possible actions:
   `cue export`) on the constrained paths.
 - Or always validate the single unified envelope, never the separate pieces.
 
-### 3. The sections are not connected *(partly checked)*
+### 3. The sections are not connected in `TripleAdjonction.v` *(now bridged in `Limits.v`)*
 
-- No `TripleAdj` instance is built from CUE. The record can be satisfied (the
-  identity on `Prop`, `identity_triple`), so section 1 is not empty. But its
-  results are never applied to the CUE section.
-- In section 4, γ maps a constraint to a *set* of systems (`Sys -> Prop`), not
-  to a system, as in the `TripleAdj` record. The law `gamma_meet` is proved
-  directly, not from `gamma_preserves_meets`.
-- The Horn least model (section 2) is never shown to be a left adjoint F.
-  Section 3 does not conclude "no F ⊣ U" formally.
+- No `TripleAdj` instance is built from CUE in `TripleAdjonction.v`. The record
+  can be satisfied (the identity on `Prop`, `identity_triple`), so section 1 is
+  not empty.
+- In `TripleAdjonction.v` section 4, γ maps a constraint to a *set* of systems
+  (`Sys -> Prop`) and `gamma_meet` is proved directly. `Limits.v` (section L6)
+  adds joins (`sup`), builds a real Galois connection `alpha ⊣ gamma_po`, and
+  derives `gamma_meet_from_adjunction` directly from Section 1's
+  `right_adjoint_preserves_meets`.
+- For sections 2 and 3, `Limits.v` now proves both sides:
+  - **Horn fragment (L5):** `horn_free_forgetful_adjoint` establishes `F_horn ⊣ U_horn`
+    between generator sets and `Mod(P)`, and `F_horn_empty_is_least_model` recovers
+    `least_model P`.
+  - **Disjunction (L4):** `left_adjoint_yields_least_model` and
+    `no_left_adjoint_for_disjunction` formally rule out `F ⊣ U` once disjunction is
+    present.
 
-### 4. The theorem `galois` is only a definition
+### 4. The theorem `galois` in `TripleAdjonction.v` is only a definition
 
-It is proved by `reflexivity`, because both sides are the same formula. No
-abstraction map α appears in it. A real Galois connection α ⊣ γ between sets
-of systems and constraints needs **joins** in the constraint lattice (CUE's
-`|`). The model does not assume joins, and section 3 shows that they are
-exactly where things get harder.
+In `TripleAdjonction.v`, `galois` is proved by `reflexivity`, because both sides
+are the same formula and no abstraction map α appears. `Limits.v` (section L6)
+resolves this by assuming arbitrary joins (`sup`) in the constraint lattice to
+define `alpha(X) = ⊔ { U(s) | s ∈ X }` and prove `alpha_gamma_adjoint`. Note
+that this still assumes a complete join operation on `Cstr`, which does not
+automatically give a left adjoint `F` for concrete systems once disjunction is
+present.
 
 ### 5. CUE is idealised
 
@@ -138,20 +147,12 @@ These proofs say nothing about:
 
 These are the same limits that [Rocq integration](rocq.md) lists.
 
-### 8. Small hygiene point
+### 8. Small hygiene point *(resolved)*
 
-`Lemma unit` in section 1 hides the standard type `unit` in every file that
-imports `TripleAdjonction`. `Limits.v` has to write `Datatypes.unit`. Renaming
-the lemma (for example to `adj_unit`) would remove this trap.
+`Lemma unit` in section 1 previously shadowed `Datatypes.unit`; it has been
+renamed to `adj_unit`.
 
 ## Suggested next steps
 
-1. Use compatibility (`U(s) & c` is not bottom) as the main check, and prove
-   section 4 again under the concreteness condition of limit 2. This is the
-   model of what Enamel runs.
-2. Add joins and build a real α ⊣ γ. Then get `gamma_meet` from
-   `gamma_preserves_meets` and build a `TripleAdj`-style instance from it.
-3. Connect sections 2 and 3 to adjunctions: if a left adjoint exists, then a
-   least model exists, so section 3 rules out F.
-4. Write a small example that links one Rocq theorem to one CUE constraint, as
-   [Rocq integration](rocq.md) proposes.
+- See [`examples/rocq-cue/`](../examples/rocq-cue/) for a minimal executable
+  example linking Rocq theorems (`Print Assumptions`) to a CUE envelope.

@@ -146,6 +146,8 @@ Enamel seems to be aligned with Peter Naur’s *Programming as Theory Building*:
 
 Patrick and Radhia Cousot’s work on *Abstract Interpretation* provides another useful framing: complex program behavior can be analyzed through a deliberately simplified semantic representation. Enamel similarly works with a partial representation, but makes the limits of that representation part of its contract.
 
+F. William Lawvere’s *Adjointness in Foundations* (1969) informs the categorical framing in [Adjunctions](docs/adjunctions.md): relating formal specifications, invariant theories, and concrete models through adjunctions rather than treating them as isolated artifacts.
+
 Henry Gordon Rice's theorem explains why Enamel does not ask questions about behaviour: every non-trivial property of a program's behaviour is undecidable. Kurt Gödel's incompleteness theorems give a complementary framing: some true statements about a system cannot be proved inside that system. Enamel lets go of semantic equivalence and projects systems into a common expression space, where relations between them become possible to state and check. See [Co-generation](docs/co-generation.md).
 
 Frederick P. Brooks Jr.’s *No Silver Bullet* is an important caution. Abstractions and tools cannot eliminate the essential complexity of software; a symbolic envelope must not claim to capture the entire system.
@@ -178,6 +180,7 @@ We are grateful to Marcel van Lohuizen and the CUE team, including Paul Jolly an
 - [CUE language](https://cuelang.org/)
 - Peter Naur, [*Programming as Theory Building*](https://doi.org/10.1093/comjnl/28.3.253), *The Computer Journal*, 1985
 - Patrick Cousot and Radhia Cousot, [*Abstract Interpretation: A Unified Lattice Model for Static Analysis of Programs by Construction or Approximation of Fixpoints*](https://doi.org/10.1145/512950.512973), POPL, 1977
+- F. William Lawvere, [*Adjointness in Foundations*](https://doi.org/10.1111/j.1746-8361.1969.tb01194.x), *Dialectica*, 1969
 - Henry Gordon Rice, [*Classes of Recursively Enumerable Sets and Their Decision Problems*](https://doi.org/10.1090/S0002-9947-1953-0053041-6), *Transactions of the American Mathematical Society*, 1953
 - Kurt Gödel, [*Über formal unentscheidbare Sätze der Principia Mathematica und verwandter Systeme I*](https://doi.org/10.1007/BF01700692), *Monatshefte für Mathematik und Physik*, 1931
 - Frederick P. Brooks Jr., [*No Silver Bullet—Essence and Accident in Software Engineering*](https://doi.org/10.1109/MC.1987.1663532), *IEEE Computer*, 1987

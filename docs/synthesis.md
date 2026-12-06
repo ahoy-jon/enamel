@@ -13,3 +13,12 @@ Enamel is coherent with Peter Naur's *Programming as Theory Building*: both reco
 The knowledge-base dimension extends the same approach beyond program structure to organisational and domain knowledge. A shared semantic substrate could unify information from different sources, validate consistency, and expose reliable context to agents.
 
 This is a complementary application of the underlying idea, rather than the primary definition of Enamel.
+
+## Positioning
+
+Enamel is complementary to work on agent interfaces and execution harnesses; it bounds a different layer.
+
+- **Agent interfaces and capability harnesses** structure how an agent acts: typed generation, effect composition, and branching search (as in [Kyo-AI](https://getkyo.io/)), tracked capability safety (as in [TACIT](https://github.com/lampepfl/tacit)), or container-based interaction models.
+- **Symbolic envelopes (Enamel)** structure what the target system must satisfy: deterministic observations extracted across polyglot artifacts, unified with human-authored constraints and policies in CUE.
+
+An agent interface governs *how* candidates are produced and what the agent may touch; a symbolic envelope governs *which* resulting system states are admissible. The two compose directly: an agent may explore, branch, and propose changes through any typed or capability-checked interface, while Enamel remains the independent, deterministic boundary that accepts or rejects the outcome.

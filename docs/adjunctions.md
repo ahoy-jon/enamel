@@ -22,7 +22,7 @@ where:
 
 ![The roles of free generation F, deterministic extraction U, and concretization gamma in an Enamel validation loop.](../assets/build/adjunctions.svg)
 
-The labels in the diagram are illustrative: `system-b/` is an existing or proposed service, `adapters/typescript/` extracts its observed structure, `system-b.gen.cue` is the resulting projection, and `contracts/system-b.cue` contributes constraints to the envelope. In the diagram, $s$ is the concrete system, $U(s)$ is its observation, and unification checks $U(s) \mathbin{\&} c$: a compatible result is an accepted candidate, a conflict sends the loop back to the system.
+The labels in the diagram are illustrative: `system-b/` is an existing or proposed service, `adapters/typescript/` extracts its observed structure, `system-b.gen.cue` is the resulting projection, and `contracts/system-b.cue` contributes constraints to the envelope. In the diagram, $s$ is the concrete system, $U(s)$ is its observation, and unification checks `U(s) & c`: a compatible result is an accepted candidate, a conflict sends the loop back to the system.
 
 The schema distinguishes two paths that are often conflated:
 
@@ -34,11 +34,11 @@ In normal use, Enamel primarily relies on $U$ and $\gamma$. An agent may propose
 
 The essential validation law is:
 
-$$
+```math
 \gamma(c_1 \mathbin{\&} c_2) = \gamma(c_1) \cap \gamma(c_2).
-$$
+```
 
-Here, $\mathbin{\&}$ denotes CUE unification. Combining constraints narrows the accepted set of systems; it never broadens it. This is why independently owned checks can accumulate into a shared envelope without requiring coordination between their authors.
+Here, `&` denotes CUE unification. Combining constraints narrows the accepted set of systems; it never broadens it. This is why independently owned checks can accumulate into a shared envelope without requiring coordination between their authors.
 
 ## Generation and validation have different roles
 
@@ -46,9 +46,9 @@ Free generation is deterministic only for suitable logical fragments, such as eq
 
 In the general case, a concrete system may already exist independently of any specification. A specification then restricts or describes that system; it does not uniquely generate it. Even when generation produces a candidate model, relating that model to a particular target system can require substantial additional adaptation.
 
-Disjunction changes the situation. When a CUE specification admits alternatives, there may be several minimal models rather than one canonical model. Choosing among those alternatives is a search problem. An LLM can act as a stochastic sampler that proposes candidates, but it is not part of the trusted validation path.
+Disjunction changes the situation. When a CUE specification admits alternatives, there may be several minimal models rather than one canonical model. Choosing among those alternatives is a search problem. An LLM can act as a stochastic sampler that proposes candidates, or an effectful runtime can branch from checkpoints to explore competing realizations in parallel (e.g., `snapshot`/`recover` in Kyo-AI), but neither sits in the trusted validation path.
 
-Validation remains deterministic. A candidate either unifies with the envelope or produces an explicit conflict. The generator may be partial and probabilistic; $\gamma$ still composes through intersection.
+Validation remains deterministic. A candidate either unifies with the envelope or produces an explicit conflict. The generator may be partial, probabilistic, or branching; $\gamma$ still composes through intersection.
 
 ## Consequences for Enamel
 
@@ -63,4 +63,4 @@ This does not make the system semantically complete. It makes the chosen boundar
 
 ## Scope
 
-This is a design model for Enamel, not yet a formal proof about its implementation. A full treatment would define the concrete system domain, the CUE constraint lattice, $U$, $F$, and $\gamma$, then establish the stated adjunctions for the fragments in use. A first Rocq model is in [`rocq/`](../rocq/); see [Limits of the formal model](formal-limits.md) for what it does and does not establish.
+This is a design model for Enamel, not yet a formal proof about its implementation. Conceptually, it draws on Lawvere's *Adjointness in Foundations* (1969)—relating formal specifications, theories, and models via adjunctions—as an architectural lineage rather than a claimed categorical isomorphism. A full treatment would define the concrete system domain, the CUE constraint lattice, $U$, $F$, and $\gamma$, then establish the stated adjunctions for the fragments in use. A first Rocq model is in [`rocq/`](../rocq/); see [Limits of the formal model](formal-limits.md) for what it does and does not establish.
