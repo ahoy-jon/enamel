@@ -77,8 +77,8 @@ conflicts with it. In CUE terms, the observation has a concrete value on every
 path that some constraint mentions. In that case the two checks are the same,
 and every result of section 4 applies.
 
-Proof: `compatible_iff_subsumed` and `compatible_meet_concrete` in
-`Limits.v`.
+Proof: `compatible_iff_subsumed`, `compatible_meet_concrete`,
+`compatible_unify_concrete`, and `branch_search_sound` in `Limits.v`.
 
 Possible actions:
 
@@ -97,7 +97,8 @@ Possible actions:
   to a system, as in the `TripleAdj` record. The law `gamma_meet` is proved
   directly, not from `gamma_preserves_meets`.
 - The Horn least model (section 2) is never shown to be a left adjoint F.
-  Section 3 does not conclude "no F ⊣ U" formally.
+  (`Limits.v` now proves the negative link for section 3: `left_adjoint_yields_least_model`
+  and `no_left_adjoint_for_disjunction` formally rule out `F ⊣ U` once disjunction is present.)
 
 ### 4. The theorem `galois` is only a definition
 
@@ -146,12 +147,9 @@ the lemma (for example to `adj_unit`) would remove this trap.
 
 ## Suggested next steps
 
-1. Use compatibility (`U(s) & c` is not bottom) as the main check, and prove
-   section 4 again under the concreteness condition of limit 2. This is the
-   model of what Enamel runs.
-2. Add joins and build a real α ⊣ γ. Then get `gamma_meet` from
+1. Add joins and build a real α ⊣ γ. Then get `gamma_meet` from
    `gamma_preserves_meets` and build a `TripleAdj`-style instance from it.
-3. Connect sections 2 and 3 to adjunctions: if a left adjoint exists, then a
-   least model exists, so section 3 rules out F.
-4. Write a small example that links one Rocq theorem to one CUE constraint, as
+2. Show that the Horn least model (section 2) is a left adjoint F, matching
+   the negative result `no_left_adjoint_for_disjunction` in `Limits.v`.
+3. Write a small example that links one Rocq theorem to one CUE constraint, as
    [Rocq integration](rocq.md) proposes.

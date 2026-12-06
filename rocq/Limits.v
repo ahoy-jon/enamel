@@ -13,10 +13,13 @@
 (*       observation is partial (counterexample below).                  *)
 (*   L3. The law comes back when the observation is concrete (an atom    *)
 (*       of the lattice) on the constrained paths: then compatibility    *)
-(*       and subsumption are the same check (general theorem below).     *)
+(*       and subsumption are the same check (general theorems below,     *)
+(*       lifted to multi-constraint unification and branching search).   *)
+(*   L4. Any left adjoint F ⊣ U yields a least model, so Section 3's     *)
+(*       disjunction counterexample formally rules out F ⊣ U.            *)
 (* ===================================================================== *)
 
-From Stdlib Require Import List Bool.
+From Stdlib Require Import List Permutation Bool.
 From Enamel Require Import TripleAdjonction.
 Import ListNotations.
 
@@ -99,6 +102,90 @@ Section Compatibility.
     unfold compatible, cle in *. rewrite meet_assoc, H1, H2.
     exact (proj1 Hc).
   Qed.
+
+  Theorem compatible_top_concrete :
+    forall s, concrete (U_obs s) -> compatible top s.
+  Proof.
+    intros s [Hnb _]. unfold compatible.
+    rewrite meet_comm, meet_top. exact Hnb.
+  Qed.
+
+  (** Multi-constraint composition under compatibility (concrete observations). *)
+  Theorem compatible_unify_concrete :
+    forall l s, concrete (U_obs s) ->
+      compatible (unify Cstr meet top l) s <->
+      Forall (fun c => compatible c s) l.
+  Proof.
+    induction l as [|c rest IH]; intros s Hc; simpl.
+    - split; [constructor | intros _; now apply compatible_top_concrete].
+    - rewrite compatible_meet_concrete by exact Hc.
+      rewrite IH by exact Hc.
+      split.
+      + intros [H1 H2]. now constructor.
+      + intro H. inversion H; subst. now split.
+  Qed.
+
+  Hypothesis compat_dec : forall c s, {compatible c s} + {~ compatible c s}.
+
+  Definition check_compat (c : Cstr) (s : Sys) : bool :=
+    if compat_dec c s then true else false.
+
+  Lemma check_compat_correct :
+    forall c s, check_compat c s = true <-> compatible c s.
+  Proof.
+    intros c s. unfold check_compat.
+    destruct (compat_dec c s); split; intro H; congruence || contradiction.
+  Qed.
+
+  (** Branching / checkpointed search tree (multi-shot exploration). *)
+  Inductive SearchTree : Type :=
+  | Propose : Sys -> SearchTree
+  | Branch  : list SearchTree -> SearchTree.
+
+  Fixpoint search_tree (check : Sys -> bool) (t : SearchTree) : option Sys :=
+    match t with
+    | Propose s => if check s then Some s else None
+    | Branch ts =>
+        (fix go (l : list SearchTree) : option Sys :=
+           match l with
+           | [] => None
+           | t' :: rest =>
+               match search_tree check t' with
+               | Some s => Some s
+               | None => go rest
+               end
+           end) ts
+    end.
+
+  Lemma search_tree_sound :
+    forall (check : Sys -> bool) (t : SearchTree) (s : Sys),
+      search_tree check t = Some s -> check s = true.
+  Proof.
+    intros check.
+    fix IH 1. intros [s0 | ts] s H; simpl in H.
+    - destruct (check s0) eqn:E; [injection H as <-; exact E | discriminate].
+    - induction ts as [|t' rest IHts]; simpl in H; [discriminate|].
+      destruct (search_tree check t') as [s0|] eqn:Et.
+      + injection H as <-. exact (IH t' s0 Et).
+      + exact (IHts H).
+  Qed.
+
+  (** Soundness of branching / multi-shot exploration under `cue vet`
+      (`compatible`) when the accepted candidate's observation is concrete. *)
+  Theorem branch_search_sound :
+    forall t l l' s,
+      Permutation l l' ->
+      search_tree (check_compat (unify Cstr meet top l)) t = Some s ->
+      concrete (U_obs s) ->
+      compatible (unify Cstr meet top l') s /\
+      Forall (fun c => compatible c s) l'.
+  Proof.
+    intros t l l' s Hp Hsearch Hc.
+    apply search_tree_sound in Hsearch.
+    apply check_compat_correct in Hsearch.
+    rewrite (unify_perm Cstr meet top meet_assoc meet_comm _ _ Hp) in Hsearch.
+    split; [exact Hsearch | now apply compatible_unify_concrete].
+  Qed.
 End Compatibility.
 
 (* ===================================================================== *)
@@ -171,5 +258,46 @@ Proof.
   destruct (H (Lit 1)) as [E|E]; simpl in E; discriminate.
 Qed.
 
+(* ===================================================================== *)
+(** * L4. Connecting adjunctions (Section 1) to disjunction (Section 3)  *)
+(* ===================================================================== *)
+
+(** Any left adjoint F ⊣ U maps each specification c to a least model of c
+    among systems satisfying c ⊑ U s. *)
+Theorem left_adjoint_yields_least_model :
+  forall {C S : PO} (F : C -> S) (U : S -> C),
+    adjoint F U ->
+    forall c, c ⊑ U (F c) /\ forall s, c ⊑ U s -> F c ⊑ s.
+Proof.
+  intros C S F U Hadj c. split.
+  - apply (TripleAdjonction.unit F U Hadj).
+  - intros s Hs. apply Hadj. exact Hs.
+Qed.
+
+Definition Atom2InterpPO : PO :=
+  {| carrier := atom2 -> Prop;
+     leq := fun M N => forall x, M x -> N x;
+     leq_refl := fun _ _ H => H;
+     leq_trans := fun _ _ _ H1 H2 x Hx => H2 x (H1 x Hx) |}.
+
+(** Therefore, any specification preorder containing a disjunctive
+    constraint [c_or] whose satisfaction predicate is [dmodel] cannot
+    admit a left adjoint F ⊣ U. *)
+Theorem no_left_adjoint_for_disjunction :
+  forall (C : PO) (c_or : C) (U : Atom2InterpPO -> C),
+    (forall s, c_or ⊑ U s <-> dmodel s) ->
+    ~ exists F : C -> Atom2InterpPO, adjoint F U.
+Proof.
+  intros C c_or U Hsat [F Hadj].
+  destruct (left_adjoint_yields_least_model F U Hadj c_or) as [Hmod Hleast].
+  apply no_initial_model.
+  exists (F c_or). split.
+  - apply Hsat. exact Hmod.
+  - intros N HN. apply Hleast. apply Hsat. exact HN.
+Qed.
+
 Print Assumptions compatible_meet_concrete.
+Print Assumptions compatible_unify_concrete.
+Print Assumptions branch_search_sound.
 Print Assumptions compatibility_breaks_meet_law.
+Print Assumptions no_left_adjoint_for_disjunction.
