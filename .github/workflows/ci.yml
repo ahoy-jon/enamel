@@ -15,3 +15,31 @@ jobs:
           go-version-file: go.mod
       - run: go vet ./...
       - run: go test -race ./...
+
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build enamel CLI
+        run: go build -o "${{ runner.temp }}/enamel" ./cmd/enamel
+      - name: Validate typescript-lsp-cue envelope
+        run: |
+          ENAMEL="${{ runner.temp }}/enamel"
+          "$ENAMEL" check --dir examples/typescript-lsp-cue
+          "$ENAMEL" eval --dir examples/typescript-lsp-cue cue://example.com/enamel/typescript-lsp-cue/intent.functions.findUser
+          "$ENAMEL" where --dir examples/typescript-lsp-cue intent.functions.findUser.async
+          "$ENAMEL" lint bottom examples/typescript-lsp-cue
+          "$ENAMEL" lint fs --package examples/typescript-lsp-cue/enamel/fs --root examples/typescript-lsp-cue
+          "$ENAMEL" extract --config examples/typescript-lsp-cue/enamel/enamel.cue --list
+      - name: Validate subscription-service envelope and freshness
+        run: |
+          ENAMEL="${{ runner.temp }}/enamel"
+          "$ENAMEL" lint bottom examples/subscription-service/enamel
+          "$ENAMEL" lint fs --package examples/subscription-service/enamel/fs --root examples/subscription-service
+          "$ENAMEL" extract --config examples/subscription-service/enamel.cue --check
