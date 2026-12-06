@@ -2,7 +2,10 @@ module github.com/ahoy-jon/enamel
 
 go 1.26.1
 
-require cuelang.org/go v0.18.0
+require (
+	cuelang.org/go v0.18.0
+	github.com/bmatcuk/doublestar/v4 v4.10.7
+)
 
 require (
 	cuelabs.dev/go/oci/ociregistry v0.0.0-20261026160121-545c0455168d // indirect
