@@ -239,14 +239,14 @@ Qed.
 
 (** The system's field was not observed (translucency): U(s) = `_`.
     Team 1 requires `x: 1`, team 2 requires `x: 2`. *)
-Definition unobserved (_ : Datatypes.unit) : Field := Top.
+Definition unobserved (_ : unit) : Field := Top.
 
 (** Each separate `cue vet` passes, the joint one fails: the law
     gamma(c1 & c2) = gamma(c1) /\ gamma(c2) is false under compatibility. *)
 Theorem compatibility_breaks_meet_law :
-  compatible Field fmeet Bot Datatypes.unit unobserved (Lit 1) tt /\
-  compatible Field fmeet Bot Datatypes.unit unobserved (Lit 2) tt /\
-  ~ compatible Field fmeet Bot Datatypes.unit unobserved (fmeet (Lit 1) (Lit 2)) tt.
+  compatible Field fmeet Bot unit unobserved (Lit 1) tt /\
+  compatible Field fmeet Bot unit unobserved (Lit 2) tt /\
+  ~ compatible Field fmeet Bot unit unobserved (fmeet (Lit 1) (Lit 2)) tt.
 Proof. unfold compatible, unobserved; simpl; repeat split; congruence. Qed.
 
 (** The same observation is rejected by both teams under the subsumption
@@ -276,7 +276,7 @@ Theorem left_adjoint_yields_least_model :
     forall c, c ⊑ U (F c) /\ forall s, c ⊑ U s -> F c ⊑ s.
 Proof.
   intros C S F U Hadj c. split.
-  - apply (TripleAdjonction.unit F U Hadj).
+  - apply (adj_unit F U Hadj).
   - intros s Hs. apply Hadj. exact Hs.
 Qed.
 

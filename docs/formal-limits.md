@@ -147,15 +147,12 @@ These proofs say nothing about:
 
 These are the same limits that [Rocq integration](rocq.md) lists.
 
-### 8. Small hygiene point
+### 8. Small hygiene point *(resolved)*
 
-`Lemma unit` in section 1 hides the standard type `unit` in every file that
-imports `TripleAdjonction`. `Limits.v` has to write `Datatypes.unit`. Renaming
-the lemma (for example to `adj_unit`) would remove this trap.
+`Lemma unit` in section 1 previously shadowed `Datatypes.unit`; it has been
+renamed to `adj_unit`.
 
 ## Suggested next steps
 
-1. Write a small example that links one Rocq theorem to one CUE constraint, as
-   [Rocq integration](rocq.md) proposes.
-2. Rename `Lemma unit` in `TripleAdjonction.v` (e.g., to `adj_unit`) so it stops
-   shadowing `Datatypes.unit`.
+- See [`examples/rocq-cue/`](../examples/rocq-cue/) for a minimal executable
+  example linking Rocq theorems (`Print Assumptions`) to a CUE envelope.
