@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -10,6 +11,7 @@ import (
 
 	"github.com/ahoy-jon/enamel/internal/eval"
 	"github.com/ahoy-jon/enamel/internal/explain"
+	"github.com/ahoy-jon/enamel/internal/extract"
 	"github.com/ahoy-jon/enamel/internal/lint"
 	"github.com/ahoy-jon/enamel/internal/lint/bottom"
 	lintfs "github.com/ahoy-jon/enamel/internal/lint/fs"
@@ -38,6 +40,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runSubsume(args[1:], stdout, stderr)
 	case "lint":
 		return runLint(args[1:], stdout, stderr)
+	case "extract":
+		return runExtract(args[1:], stdout, stderr)
 	case "-h", "--help", "help":
 		printUsage(stdout)
 		return 0
@@ -58,6 +62,7 @@ func printUsage(w io.Writer) {
 	fmt.Fprintln(w, "  check [pkgs]           Alias for explain")
 	fmt.Fprintln(w, "  subsume [pkgs]         Check CUE constraint subsumption between refs or dirs")
 	fmt.Fprintln(w, "  lint <linter> [args]   Run static linters (bottom, fs)")
+	fmt.Fprintln(w, "  extract [names...]     Run declared observation generators or check freshness")
 }
 
 func runEval(args []string, stdout, stderr io.Writer) int {
@@ -346,6 +351,58 @@ func runLintFS(args []string, stdout, stderr io.Writer) int {
 	}
 
 	if rep.HasErrors() {
+		return 1
+	}
+	return 0
+}
+
+func runExtract(args []string, stdout, stderr io.Writer) int {
+	fs := flag.NewFlagSet("extract", flag.ContinueOnError)
+	fs.SetOutput(stderr)
+	configPath := fs.String("config", "enamel.cue", "path to enamel.cue generator config")
+	check := fs.Bool("check", false, "fail if running generators mutates or creates files")
+	list := fs.Bool("list", false, "list configured generators without running them")
+	asJSON := fs.Bool("json", false, "emit JSON output")
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
+
+	out, err := extract.Run(extract.Input{
+		ConfigPath: *configPath,
+		Names:      fs.Args(),
+		Check:      *check,
+		List:       *list,
+		LogWriter:  stderr,
+	})
+
+	if *asJSON {
+		if len(out.Generators) > 0 || err == nil {
+			if code := writeJSON(stdout, stderr, out); code != 0 {
+				return code
+			}
+		}
+		if err != nil {
+			if !errors.Is(err, extract.ErrDrift) {
+				fmt.Fprintf(stderr, "enamel extract: %v\n", err)
+			}
+			return 1
+		}
+		return 0
+	}
+
+	for _, g := range out.Generators {
+		line := fmt.Sprintf("%-12s %s", g.Status, g.Name)
+		if g.Description != "" {
+			line += " — " + g.Description
+		}
+		fmt.Fprintln(stdout, line)
+		for _, ch := range g.Changed {
+			fmt.Fprintf(stdout, "  changed: %s\n", ch)
+		}
+	}
+
+	if err != nil {
+		fmt.Fprintf(stderr, "enamel extract: %v\n", err)
 		return 1
 	}
 	return 0
