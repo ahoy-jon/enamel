@@ -25,6 +25,7 @@
 - [Adjunctions](docs/adjunctions.md): triple structure `F ⊣ U ⊣ γ`, Lawvere lineage, and disjunction as search.
 - [Rocq integration](docs/rocq.md): layered structural (CUE) + behavioral (Rocq) verification.
 - [Limits of the formal model](docs/formal-limits.md): what `rocq/TripleAdjonction.v` and `rocq/Limits.v` prove and do not prove.
+- [Pronto and Enamel](docs/pronto.md): closed-world vs. open-world CUE lattices and borrowable mechanics.
 - [Implementation plan](docs/implementation-plan.md): milestones for reproducible adapters, CLI, semantic diff, and test harness.
 
 ## Runnable examples & verification
