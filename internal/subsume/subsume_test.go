@@ -52,6 +52,52 @@ _hidden:       string
 	}
 }
 
+func TestCompareValuesClosedness(t *testing.T) {
+	ctx := cuecontext.New()
+	oldVal := ctx.CompileString(`
+unclosed:      close({a: int})
+closed:        {a: int}
+#OpenedDef:    {a: int}
+#AddedOpt:     {a: int}
+#AddedReq:     {a: int}
+#RequiredOpt:  {a: int, b?: string}
+#DroppedOpt:   {a: int, b?: string}
+`)
+	newVal := ctx.CompileString(`
+unclosed:      {a: int}
+closed:        close({a: int})
+#OpenedDef:    {a: int, ...}
+#AddedOpt:     {a: int, b?: string}
+#AddedReq:     {a: int, b: string}
+#RequiredOpt:  {a: int, b: string}
+#DroppedOpt:   {a: int}
+`)
+
+	changes := CompareValues("example.com/closed", oldVal, newVal, nil)
+	got := make(map[string]Verdict, len(changes))
+	for _, c := range changes {
+		got[c.Path] = c.Verdict
+	}
+
+	want := map[string]Verdict{
+		"unclosed":     VerdictLooser,
+		"closed":       VerdictStricter,
+		"#OpenedDef":   VerdictLooser,
+		"#AddedOpt":    VerdictLooser,
+		"#AddedReq":    VerdictIncomparable,
+		"#RequiredOpt": VerdictStricter,
+		"#DroppedOpt":  VerdictStricter,
+	}
+	if len(got) != len(want) {
+		t.Fatalf("got %d changes (%+v), want %d (%+v)", len(got), got, len(want), want)
+	}
+	for k, w := range want {
+		if got[k] != w {
+			t.Errorf("verdict for %s = %q, want %q", k, got[k], w)
+		}
+	}
+}
+
 func TestRunGitRefSubsumption(t *testing.T) {
 	repo := t.TempDir()
 	runCmd := func(args ...string) {
