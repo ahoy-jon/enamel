@@ -82,7 +82,10 @@ Refactor `examples/typescript-lsp-cue/tools/extract.ts` only as needed to:
 - write to a clearly generated location, such as
   `enamel/observations/typescript.gen.cue`;
 - emit provenance for all current facts;
-- emit adapter capability and omission metadata; and
+- emit adapter capability and omission metadata;
+- keep a manifest of the files it wrote, delete a generated file that the
+  next run does not write again, and skip the write when the bytes are
+  unchanged; and
 - fail with actionable diagnostics when LSP cannot resolve a requested input.
 
 **Acceptance criteria**
@@ -112,6 +115,12 @@ Configuration should begin as a small, explicit CUE or YAML file pointing to
 commands and paths. It must describe execution, not ontology: adapter-specific
 configuration stays with the adapter.
 
+`enamel explain` needs three operations on CUE values: pick the sub-value at
+the failing path, mask the part that the adapter declares as omitted, and
+check that a sub-value unifies with a constraint, with one error for each
+path. These operations are generic CUE, so they belong in a CUE library, not
+in Enamel. See [Prior art](#prior-art).
+
 **Acceptance criteria**
 
 - The example can be extracted and checked through the CLI without bespoke
@@ -125,7 +134,9 @@ configuration stays with the adapter.
 
 Add comparison at the CUE-value level, rather than a textual diff alone:
 
-- classify added, removed, and changed observed facts by stable ID;
+- classify added, removed, and changed observed facts by stable ID, and match
+  list elements by stable ID too, never by index: an index match reports one
+  insertion as a change of every later element;
 - retain provenance in diff output;
 - compare an observation's input fingerprint with current inputs; and
 - allow CI to fail on stale generated observations.
@@ -173,6 +184,50 @@ files or terminal text. The first agent-facing operations are:
 No agent receives permission to alter generated observations or relax authored
 constraints as part of remediation. Constraint changes remain a separately
 reviewed operation.
+
+A constraint change can carry a **lens**: the change from `C` to `C'`, plus
+the transform that moves an observation accepted by `C` to one accepted by
+`C'`. The lens makes the change reviewable in both directions. It also tells
+the remediation loop what to change in the system. Do not implement lenses
+before a reviewed constraint change shows the need.
+
+## Prior art
+
+Existing tools already hold parts of this plan. Reuse them before writing new
+code.
+
+Milestone 3 needs tools of this kind, and some CUE toolchains already have
+them:
+
+- a projection diff that compares generated observations and authored rules
+  between two committed trees;
+- a value diff that compares CUE values by stable path across Git revisions,
+  and ignores formatting-only edits; and
+- a structural three-way merge of CUE files.
+
+[veg](https://github.com/verdverm/veg), a port of hof, has a code generator,
+a data-model history, and a CUE task engine. The useful parts for Enamel:
+
+- `pkg/structural`: pick, mask, require, and diff on CUE values. This is the
+  base for `enamel explain`. Its list diff matches by index; fix it before use
+  (see Milestone 3). Copy it into a generic CUE library that Enamel uses.
+- The generator's shadow tree: a copy of each generated file, used as the
+  manifest of generated files. A file that the next run does not write again
+  is an orphan and is deleted. Milestone 1 takes this pattern.
+- The data-model lens: a diff plus a user transform, in both directions. veg
+  declares it but does not implement it. The lens paragraph in
+  [Agent integration](#agent-integration) takes this idea.
+- The `@task(op)` registry on `cuelang.org/go/tools/flow`. Consider it only if
+  the `enamel extract` configuration must be a CUE task graph.
+
+Do not take these parts of veg:
+
+- the three-way text merge: observations are never edited by hand, and a
+  structural CUE merge is better for authored files;
+- the agent, runtime, and environment packages: they depend on a patched ADK
+  through a local `replace`, on Dagger, and on the veg CLI flags; and
+- veg as a Go module dependency: copy the files with their license headers
+  (both projects use Apache-2.0).
 
 ## Deferred work
 
