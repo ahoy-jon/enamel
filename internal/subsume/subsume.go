@@ -322,8 +322,8 @@ func CompareValues(pkgName string, oldVal, newVal cue.Value, onlyFields []string
 }
 
 func classifySubsumption(oldV, newV cue.Value) Verdict {
-	oldSubNew := oldV.Subsume(newV, cue.Raw(), cue.Schema()) == nil
-	newSubOld := newV.Subsume(oldV, cue.Raw(), cue.Schema()) == nil
+	oldSubNew := oldV.Subsume(newV, cue.Raw()) == nil
+	newSubOld := newV.Subsume(oldV, cue.Raw()) == nil
 	switch {
 	case oldSubNew && newSubOld:
 		return VerdictEqual

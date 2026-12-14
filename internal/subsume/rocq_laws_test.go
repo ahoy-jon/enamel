@@ -16,7 +16,7 @@ func compatible(u, c cue.Value) bool {
 }
 
 func subsumed(u, c cue.Value) bool {
-	return c.Subsume(u, cue.Raw(), cue.Schema()) == nil
+	return c.Subsume(u, cue.Raw()) == nil
 }
 
 // Mirrors Limits.v L2: compatibility_breaks_meet_law & subsumption_rejects_unobserved.
@@ -198,12 +198,13 @@ func TestRocqDisjunctionNoLeastModel(t *testing.T) {
 }
 
 // Mirrors docs/formal-limits.md Limit 5: closed structs (`close(...)`).
-// Documents the exact divergence between `cue.Raw()+cue.Schema()` (used by
-// classifySubsumption) and `cue.Final()` / `Unify().Validate()`:
-//   - Under compatibility (`Unify().Validate()`) and `cue.Final()`, `close({a: int})`
-//     forbids extra fields like `{a: 1, b: 2}`.
-//   - Under `cue.Raw()+cue.Schema()`, `Subsume` ignores closedness, reporting
-//     `{a: int}` and `close({a: int})` as VerdictEqual.
+// Under `cue.Raw()` (used by classifySubsumption, without `cue.Schema()`):
+//   - `close({a: int})` is strictly tighter than `{a: int}` (VerdictStricter),
+//     and removing `close(...)` is caught as VerdictLooser.
+//   - Compatibility (`Unify().Validate()`) and `cue.Final()` enforce closedness
+//     against open data literals (`{a: 1}` vs `{a: 1, b: 2}`).
+//   - Under `cue.Raw()`, an open literal `{a: 1}` is NOT subsumed by `close({a: int})`
+//     because CUE treats unclosed struct literals as open (use `cue.Final()` for data).
 func TestRocqLimit5ClosedStructs(t *testing.T) {
 	ctx := cuecontext.New()
 	openStruct := ctx.CompileString(`{a: int}`)
@@ -230,10 +231,16 @@ func TestRocqLimit5ClosedStructs(t *testing.T) {
 		t.Errorf("expected close({a: int}).Subsume({a: 1}, Final) to succeed")
 	}
 
-	// Divergence under `cue.Raw()+cue.Schema()` (classifySubsumption):
-	// schema-mode subsumption ignores `close(...)`, so open vs closed is VerdictEqual.
-	if v := classifySubsumption(openStruct, closedStruct); v != VerdictEqual {
-		t.Errorf("expected schema-mode classifySubsumption({a: int}, close({a: int})) = equal, got %s", v)
+	// Under `cue.Raw()` (classifySubsumption), adding/removing `close(...)` is tracked.
+	if v := classifySubsumption(openStruct, closedStruct); v != VerdictStricter {
+		t.Errorf("expected classifySubsumption({a: int}, close({a: int})) = stricter, got %s", v)
+	}
+	if v := classifySubsumption(closedStruct, openStruct); v != VerdictLooser {
+		t.Errorf("expected classifySubsumption(close({a: int}), {a: int}) = looser, got %s", v)
+	}
+	// Open literal `{a: 1}` is not subsumed by `close({a: int})` under `cue.Raw()`.
+	if subsumed(exactObs, closedStruct) {
+		t.Errorf("expected close({a: int}).Subsume({a: 1}, Raw) to fail on open struct literal")
 	}
 }
 
