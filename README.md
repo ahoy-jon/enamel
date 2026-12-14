@@ -2,13 +2,15 @@
 
 **Translucent harness for structural integrity**
 
+> Riveting projections of unreachable knowledge with symbols drawn from existing code and other unaltered artifacts.
+
 Enamel observes a chosen part of a real system, projects it into [CUE](https://cuelang.org/), and lets people and agents validate their changes against that model. The model is deliberately partial: enough verified structure to steer and validate change, without pretending to describe every implementation detail.
 
 > Enamel provides the means; each project defines the semantics.
 
 ![Soldering two full planes (semantic equivalence) versus riveting through reachable symbols (Enamel's CUE symbolic envelope).](assets/build/riveting.svg)
 
-Aiming for full semantic equivalence between a specification and an implementation is like soldering two perfect planes together: every detail must align at once, which is brittle and often undecidable in general (see [Co-generation](docs/co-generation.md)). Enamel **rivets** systems together instead—pinning only the symbols that are easy to reach and check mechanically in CUE (`types`, `imports`, `schemas`, proof evidence), while leaving an open expression space between rivets where implementations and agents can evolve freely.
+Aiming for full semantic equivalence between a specification and an implementation is like soldering two perfect planes together: every detail must align at once, which is brittle and often undecidable in general (see [Co-generation](docs/co-generation.md)). Enamel works instead by **riveting projections of unreachable knowledge with symbols drawn from existing code and other unaltered artifacts**: pinning only the symbols that are easy to reach and check mechanically in CUE (`types`, `imports`, `schemas`, proof evidence), while leaving the underlying artifacts unaltered and an open expression space between rivets where implementations and agents can evolve freely.
 
 ## In thirty seconds
 
