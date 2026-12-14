@@ -1,6 +1,6 @@
 # Enamel
 
-> Translucent harness for structural integrity. Enamel observes a chosen slice of a real system, projects it into CUE, and validates changes deterministically against human-authored constraints.
+> Translucent harness for structural integrity: riveting projections of hidden knowledge with symbols drawn from existing code and other unaltered artifacts. Enamel observes a chosen slice of a real system, projects it into CUE, and validates changes deterministically against human-authored constraints.
 
 ## Agent governance rules
 

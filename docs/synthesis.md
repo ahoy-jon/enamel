@@ -2,7 +2,9 @@
 
 Enamel is a translucent semantic harness for agentic generation. It exposes the structure, relationships, constraints, and intent of a system in a form that agents can use to generate and evolve it coherently.
 
-Rather than asking an agent to reconstruct a system's logic from source code and scattered artifacts, Enamel provides a structured semantic space that constrains exploration while leaving room for implementation choices. It makes the system's underlying logic available to generation without requiring every decision to be prescribed upfront.
+> Riveting projections of hidden knowledge with symbols drawn from existing code and other unaltered artifacts.
+
+Much of the knowledge of a real system (its runtime behavior, human intent, and cross-system invariants) remains hidden across people and artifacts rather than living in any single representation. Rather than asking an agent to reconstruct a system's logic from source code and scattered artifacts, or forcing existing systems into a new runtime, Enamel extracts partial projections from existing code and unaltered artifacts and rivets them together in CUE. This dodges the problem of semantic equivalence across programming languages and artifacts: soldering requires planes to be prepared and fitted first, whereas riveting is more indulgent and joins heterogeneous, unaltered artifacts as they are. That structured semantic space constrains exploration while leaving room for implementation choices, making the system's underlying logic available to generation without requiring every decision to be prescribed upfront.
 
 Enamel is coherent with Peter Naur's *Programming as Theory Building*: both recognise that software evolution depends on understanding the system, not merely manipulating its code. Enamel explores how this understanding can become an explicit, machine-usable substrate for agentic work.
 
