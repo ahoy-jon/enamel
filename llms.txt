@@ -32,6 +32,7 @@
 
 - `examples/typescript-lsp-cue/`: TypeScript LSP adapter + layered architecture policy (`mise run check`).
 - `examples/scala-tasty-cue/`: Scala 3 `scala-cli` + `scala3-tasty-inspector` adapter projecting `.tasty` ADTs, method signatures, and typed references into CUE (`mise run check`).
+- `examples/wiremap-tasty-cue/`: Wiremap-inspired Scala 3 `scala-cli` TASTy adapter projecting nodes, typed edges (`call`/`read`/`write`/`publish`/`consume`) with `file:line` anchors, team groups, and negative architecture rules (`mise run check`).
 - `examples/subscription-service/`: TypeScript + PostgreSQL + Docker + NATS service with schema/invariant envelope.
 - `examples/rocq-cue/`: Rocq kernel proof (`Clamp.v`) + `Print Assumptions` adapter (`observe.sh`) + CUE envelope (`mise run check-rocq-cue`).
 - `rocq/`: Rocq 9.x formalization of adjunctions and validation limits (`mise run check-rocq`).

@@ -99,6 +99,8 @@ Then make a presentation handler import the repository directly and run `mise ru
 
 [`examples/scala-tasty-cue`](examples/scala-tasty-cue) is a self-contained Scala 3 example powered by `scala-cli` and `scala3-tasty-inspector`. Its adapter reads compiled `.tasty` trees directly (no source regexes or import scraping) to project domain ADTs, public method signatures, and typed cross-class references into CUE.
 
+[`examples/wiremap-tasty-cue`](examples/wiremap-tasty-cue) extends the same `scala-cli` TASTy approach into an evidence-backed architecture graph inspired by [Wiremap](https://github.com/ghostdogpr/wiremap): services, stores, channels, externals, typed interaction edges (`call`, `read`, `write`, `publish`, `consume`) carrying compiler-emitted `file:line` anchors, team groups, and negative architecture rules checked in CUE.
+
 ## Design choices
 
 ### Why CUE

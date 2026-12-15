@@ -46,6 +46,15 @@ jobs:
           "$ENAMEL" lint bottom examples/scala-tasty-cue
           "$ENAMEL" lint fs --package examples/scala-tasty-cue/enamel/fs --root examples/scala-tasty-cue
           "$ENAMEL" extract --config examples/scala-tasty-cue/enamel/enamel.cue --list
+      - name: Validate wiremap-tasty-cue envelope
+        run: |
+          ENAMEL="${{ runner.temp }}/enamel"
+          "$ENAMEL" check --dir examples/wiremap-tasty-cue
+          "$ENAMEL" eval --dir examples/wiremap-tasty-cue 'cue://example.com/enamel/wiremap-tasty-cue/observation.nodes.checkout'
+          "$ENAMEL" where --dir examples/wiremap-tasty-cue 'rules.noEdgeFromStorefrontToAnyStore'
+          "$ENAMEL" lint bottom examples/wiremap-tasty-cue
+          "$ENAMEL" lint fs --package examples/wiremap-tasty-cue/enamel/fs --root examples/wiremap-tasty-cue
+          "$ENAMEL" extract --config examples/wiremap-tasty-cue/enamel/enamel.cue --list
       - name: Validate subscription-service envelope and freshness
         run: |
           ENAMEL="${{ runner.temp }}/enamel"
