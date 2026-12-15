@@ -102,3 +102,56 @@ like an undecidable problem. It is decidable on the projection:
 
 Each part is independently checkable. It is not proved correct: the check
 covers what the adapters observe, and nothing more.
+
+## Accretion is coordination-free
+
+The meet `&` of CUE is associative, commutative, and idempotent. Constraints can arrive in any order, from any source, any number of times, and the resulting envelope is identical:
+
+```cue
+envelopeA:    {port: >0} & {port: <65536} & {port: 8080}
+envelopeB:    {port: 8080} & {port: >0} & {port: <65536} & {port: >0}
+sameEnvelope: envelopeA & envelopeB & {port: 8080}
+```
+
+- **Dual of CRDTs:** CRDTs converge without coordination because their merge is a join in a join-semilattice. An Enamel envelope is the dual, a meet in a meet-semilattice, with the same convergence property.
+- **CALM theorem:** Hellerstein and Alvaro's CALM theorem states in general that a program has a consistent, coordination-free implementation if and only if it is monotone.
+- **Parallel authorship:** Two agents or two teams can add constraints in parallel, in separate pull requests. The envelope does not depend on merge order. A conflict reported by `cue vet` is a conflict of meaning, never an artifact of arrival order.
+
+## Naur's theory, made testable
+
+Peter Naur (*Programming as Theory Building*, 1985) gives three tests that a programmer holds the theory of a program. Each test corresponds to a concrete Enamel artifact:
+
+1. **Explain how the solution maps to the world.** Deterministic extraction (`U(s)`): observations of the real system emitted as `*.gen.cue` next to the authored intent.
+2. **Justify each part.** Constraint provenance (`enamel where` and `enamel explain`): every rule has a file and a line, and a conflict names both sides.
+3. **Respond to a demand for modification.** A computation: a new demand is a new constraint, and the meet `&` computes the impact at once.
+
+The lattice carries the consequences of the theory, not the choice of which constraints to write. That choice stays with people, while leaving a trace that a machine can check.
+
+## Prior art
+
+Ideas Enamel builds on (not new):
+
+- **Stochastic generator with a deterministic oracle:** GenProg, fuzzing, AlphaCode, LLM proof search checked by a proof-assistant kernel.
+- **Synthesizer with counterexample-guided refinement:** CEGIS (Sketch).
+- **Facts extracted from code and checked against a model:** software reflexion models, CodeQL.
+- **Multiple partial views kept consistent:** Viewpoints (*Making inconsistency respectable*).
+- **Propagator networks over partial information:** Radul and Sussman (*The Art of the Propagator*).
+- **Convergence of real systems to a declared state:** CFEngine, Kubernetes reconciliation, Terraform plan and apply.
+
+What Enamel combines differently:
+
+- The object of the check is the **consistency of several heterogeneous systems** across languages and unaltered artifacts, not one artifact against one specification.
+- The envelope is a **coordination-free accretion**: a meet of constraints from several sources, in any order.
+- The same loop runs on code (LSP, AST, compiler APIs), on live systems (database schemas, traces), and on formal proof evidence (`Print Assumptions`).
+- The structural reason for the split between generation and validation is made explicit and machine-checked (`rocq/`, `lean/`): validation sits on the right adjoint `γ` and composes under meet, whereas free generation `F` gives at most the least system in Horn-like fragments and disappears under disjunction.
+
+### References
+
+- Peter Naur, *Programming as Theory Building*, *The Computer Journal*, 1985.
+- Patrick Cousot and Radhia Cousot, *Abstract Interpretation*, POPL, 1977.
+- Joseph Goguen and Rod Burstall, *Institutions: Abstract Model Theory for Specification and Programming*, JACM, 1992.
+- Joseph Goguen, James Thatcher, Eric Wagner, and Jesse Wright, *Initial Algebra Semantics and Continuous Algebras*, JACM, 1977.
+- Rod Burstall and Joseph Goguen, *Putting Theories Together to Make Specifications*, IJCAI, 1977.
+- Marc Shapiro, Nuno Preguiça, Carlos Baquero, and Marek Zawirski, *Conflict-Free Replicated Data Types*, 2011.
+- Joseph M. Hellerstein and Peter Alvaro, *Keeping CALM: When Distributed Consistency Is Easy*, CACM, 2020.
+- Alexey Radul and Gerald Jay Sussman, *The Art of the Propagator*, 2009.

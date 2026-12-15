@@ -138,8 +138,9 @@ Enamel is not a complete model of every system, a claim that an LLM can determin
 ## Going deeper
 
 - [Enamel: synthesis](docs/synthesis.md): the conceptual synthesis and its relationship to knowledge bases.
-- [Co-generation](docs/co-generation.md): the inverted control loop, the role of an LLM in it, and why Enamel gives up semantic equivalence.
+- [Co-generation](docs/co-generation.md): the inverted control loop, the role of an LLM in it, CALM/CRDT duality, Naur's three tests, prior art, and why Enamel gives up semantic equivalence.
 - [Adjunctions](docs/adjunctions.md): the model behind the envelope, with extraction, free generation, and concretization.
+- [Lawvere, CUE, and the Triple Adjunction](docs/lawvere.md): what is structural vs. analogy (Galois connections, why CUE stops before exponentials, hyperdoctrines, and separating constraints from effects).
 - [Rocq integration](docs/rocq.md): combining CUE validation with proof-checked behavioral properties.
 - [Rocq model](rocq/) and [its limits](docs/formal-limits.md): a first formalization of the adjunctions and the validation law.
 - [Pronto and Enamel](docs/pronto.md): comparing closed-world and open-world CUE lattices and mechanics worth borrowing from Pronto.
