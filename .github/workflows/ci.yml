@@ -37,6 +37,15 @@ jobs:
           "$ENAMEL" lint bottom examples/typescript-lsp-cue
           "$ENAMEL" lint fs --package examples/typescript-lsp-cue/enamel/fs --root examples/typescript-lsp-cue
           "$ENAMEL" extract --config examples/typescript-lsp-cue/enamel/enamel.cue --list
+      - name: Validate scala-tasty-cue envelope
+        run: |
+          ENAMEL="${{ runner.temp }}/enamel"
+          "$ENAMEL" check --dir examples/scala-tasty-cue
+          "$ENAMEL" eval --dir examples/scala-tasty-cue 'cue://example.com/enamel/scala-tasty-cue/conforms.records."order.domain.OrderStatus"'
+          "$ENAMEL" where --dir examples/scala-tasty-cue 'intent.methods."order.service.OrderService".markPaid.return'
+          "$ENAMEL" lint bottom examples/scala-tasty-cue
+          "$ENAMEL" lint fs --package examples/scala-tasty-cue/enamel/fs --root examples/scala-tasty-cue
+          "$ENAMEL" extract --config examples/scala-tasty-cue/enamel/enamel.cue --list
       - name: Validate subscription-service envelope and freshness
         run: |
           ENAMEL="${{ runner.temp }}/enamel"
