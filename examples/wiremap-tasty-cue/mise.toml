@@ -1,0 +1,15 @@
+[tools]
+cue = "latest"
+
+[tasks.extract]
+description = "Compile src/ with scala-cli and extract Wiremap-style graph + evidence from .tasty"
+run = """
+scala-cli compile -d .out src
+scala-cli run tools/extract.scala -- .out wiremap.gen.cue
+cue fmt wiremap.gen.cue
+"""
+
+[tasks.check]
+description = "Extract TASTy architecture graph and validate Wiremap-style CUE rules"
+depends = ["extract"]
+run = "cue vet -c ."

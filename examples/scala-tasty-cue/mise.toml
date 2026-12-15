@@ -1,0 +1,15 @@
+[tools]
+cue = "latest"
+
+[tasks.extract]
+description = "Compile src/ with scala-cli and inspect .tasty files into extract.gen.cue"
+run = """
+scala-cli compile -d .out src
+scala-cli run tools/extract.scala -- .out extract.gen.cue
+cue fmt extract.gen.cue
+"""
+
+[tasks.check]
+description = "Extract TASTy observation and validate the CUE envelope"
+depends = ["extract"]
+run = "cue vet -c ."
