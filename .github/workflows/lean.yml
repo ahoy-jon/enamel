@@ -1,0 +1,35 @@
+name: Lean 4
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lean/**"
+      - ".mise.toml"
+      - ".github/workflows/lean.yml"
+  pull_request:
+    paths:
+      - "lean/**"
+      - ".mise.toml"
+      - ".github/workflows/lean.yml"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan (Lean 4)
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - uses: jdx/mise-action@v2
+        with:
+          install: false
+
+      - name: Check Lean 4 model and audit axioms
+        run: |
+          mise trust .mise.toml
+          mise run check-lean

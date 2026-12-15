@@ -27,3 +27,16 @@ run = """
 sh observe.sh
 cue vet -c .
 """
+
+[tasks.check-lean]
+description = "Check the Lean 4 model of the envelope and fail on sorryAx"
+dir = "lean"
+run = """
+set -euo pipefail
+out="$(lake build 2>&1)"
+printf '%s\n' "$out"
+if printf '%s\n' "$out" | grep -q 'sorryAx'; then
+  echo "ERROR: sorryAx detected in proof obligations." >&2
+  exit 1
+fi
+"""

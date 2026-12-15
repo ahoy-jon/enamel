@@ -1,0 +1,6 @@
+name = "triple_adjunction"
+version = "0.1.0"
+defaultTargets = ["TripleAdjunction"]
+
+[[lean_lib]]
+name = "TripleAdjunction"

@@ -37,4 +37,5 @@
 - `examples/subscription-service/`: TypeScript + PostgreSQL + Docker + NATS service with schema/invariant envelope.
 - `examples/rocq-cue/`: Rocq kernel proof (`Clamp.v`) + `Print Assumptions` adapter (`observe.sh`) + CUE envelope (`mise run check-rocq-cue`).
 - `rocq/`: Rocq 9.x formalization of adjunctions and validation limits (`mise run check-rocq`).
+- `lean/`: Lean 4 (`Init`-only) formalization of adjunctions and validation limits (`mise run check-lean`).
 - `assets/`: Typst diagram sources (`mise run build-assets`).
